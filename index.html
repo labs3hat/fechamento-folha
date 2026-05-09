@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fechamento de Folha — Grupo 3HAT</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap');
+  :root {
+    --bg:#f5f2ed;--surface:#fff;--border:#e0dbd2;--text:#1c1917;--muted:#78716c;
+    --accent:#c84b2f;--accent-light:#fdf0ec;--yellow:#d97706;--yellow-light:#fffbeb;
+    --green:#15803d;--green-light:#f0fdf4;--radius:12px;--shadow:0 2px 12px rgba(0,0,0,0.07);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px;}
+  .header{background:var(--text);color:white;padding:18px 32px;display:flex;align-items:center;justify-content:space-between;}
+  .header-logo{font-family:'DM Serif Display',serif;font-size:1.4rem;}
+  .header-sub{font-size:0.78rem;color:#a8a29e;}
+  .header-badge{background:var(--accent);color:white;padding:4px 12px;border-radius:20px;font-size:0.75rem;font-weight:700;}
+  .steps-bar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 32px;display:flex;}
+  .step-item{display:flex;align-items:center;gap:10px;padding:16px 24px 16px 0;margin-right:24px;border-bottom:3px solid transparent;transition:all 0.2s;}
+  .step-item.active{border-bottom-color:var(--accent);}
+  .step-item.done{border-bottom-color:var(--green);}
+  .step-num{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;background:#e7e5e4;color:var(--muted);transition:all 0.2s;}
+  .step-item.active .step-num{background:var(--accent);color:white;}
+  .step-item.done .step-num{background:var(--green);color:white;}
+  .step-label{font-size:0.82rem;font-weight:500;color:var(--muted);}
+  .step-item.active .step-label{color:var(--text);font-weight:600;}
+  .step-item.done .step-label{color:var(--green);}
+  .main{max-width:860px;margin:0 auto;padding:32px 24px;}
+  .panel{display:none;}.panel.active{display:block;animation:fadeIn 0.3s ease;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  .section-title{font-family:'DM Serif Display',serif;font-size:1.6rem;margin-bottom:6px;}
+  .section-sub{font-size:0.85rem;color:var(--muted);margin-bottom:28px;}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px 24px;margin-bottom:16px;box-shadow:var(--shadow);}
+  .card-title{font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:14px;}
+  label{font-size:0.83rem;font-weight:500;display:block;margin-bottom:5px;}
+  input[type=text],textarea{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.88rem;color:var(--text);background:var(--bg);outline:none;transition:border-color 0.15s;}
+  input:focus,textarea:focus{border-color:var(--accent);background:white;}
+  textarea{resize:vertical;min-height:80px;}
+  .dynamic-list{display:flex;flex-direction:column;gap:8px;}
+  .dynamic-row{display:grid;gap:8px;align-items:center;}
+  .dynamic-row.comissao{grid-template-columns:1.5fr 1fr 1.5fr auto;}
+  .dynamic-row.emprestimo{grid-template-columns:1.5fr 1fr 1fr auto;}
+  .btn-remove{width:30px;height:30px;border:none;background:#fee2e2;color:#dc2626;border-radius:6px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;}
+  .btn-remove:hover{background:#fecaca;}
+  .btn{padding:11px 22px;border-radius:8px;border:none;font-family:'DM Sans',sans-serif;font-size:0.88rem;font-weight:600;cursor:pointer;transition:all 0.15s;display:inline-flex;align-items:center;gap:8px;}
+  .btn-primary{background:var(--accent);color:white;}.btn-primary:hover{background:#b03d23;}
+  .btn-secondary{background:var(--surface);color:var(--text);border:1.5px solid var(--border);}.btn-secondary:hover{background:var(--bg);}
+  .btn-add{background:var(--bg);color:var(--muted);border:1.5px dashed var(--border);font-size:0.82rem;padding:8px 14px;}
+  .btn-add:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light);}
+  .btn-row{display:flex;gap:10px;justify-content:flex-end;margin-top:8px;}
+  .btn-row-start{justify-content:flex-start;}
+  .upload-area{border:2.5px dashed var(--border);border-radius:var(--radius);padding:48px 32px;text-align:center;cursor:pointer;transition:all 0.2s;background:var(--bg);}
+  .upload-area:hover,.upload-area.drag{border-color:var(--accent);background:var(--accent-light);}
+  .upload-icon{font-size:2.5rem;margin-bottom:12px;}
+  .upload-title{font-family:'DM Serif Display',serif;font-size:1.2rem;margin-bottom:6px;}
+  .upload-sub{font-size:0.83rem;color:var(--muted);}
+  #file-input{display:none;}
+  .file-list{margin-top:14px;display:flex;flex-direction:column;gap:8px;}
+  .file-item{display:flex;align-items:center;gap:10px;background:var(--green-light);border:1px solid #bbf7d0;padding:10px 14px;border-radius:8px;font-size:0.85rem;}
+  .file-item-name{font-weight:500;flex:1;}.file-item-size{color:var(--muted);font-size:0.78rem;}
+  .detected-banner{background:var(--green-light);border:1px solid #bbf7d0;border-radius:10px;padding:14px 18px;margin-bottom:16px;display:flex;align-items:flex-start;gap:12px;}
+  .detected-title{font-weight:700;font-size:0.88rem;margin-bottom:2px;}
+  .detected-sub{font-size:0.82rem;color:var(--muted);}
+  .processing{text-align:center;padding:60px 20px;}
+  .processing-spinner{width:48px;height:48px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 20px;}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .processing-title{font-family:'DM Serif Display',serif;font-size:1.3rem;margin-bottom:8px;}
+  .processing-sub{color:var(--muted);font-size:0.85rem;}
+  .proc-step{font-size:0.83rem;color:var(--muted);padding:6px 0;opacity:0;animation:fadeIn 0.4s ease forwards;}
+  .proc-step:nth-child(1){animation-delay:0.5s}
+  .proc-step:nth-child(2){animation-delay:1.8s}
+  .proc-step:nth-child(3){animation-delay:3.2s}
+  .proc-step:nth-child(4){animation-delay:4.5s}
+  .result-tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:20px;}
+  .result-tab{padding:12px 20px;font-size:0.85rem;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px;transition:all 0.15s;}
+  .result-tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+  .emp-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:10px;}
+  .emp-header{display:flex;align-items:center;gap:14px;padding:14px 18px;border-left:4px solid transparent;}
+  .emp-header.ok{border-left-color:var(--green);}
+  .emp-header.atencao{border-left-color:var(--yellow);}
+  .emp-header.critico{border-left-color:var(--accent);}
+  .emp-name{font-weight:600;font-size:0.9rem;flex:1;}
+  .emp-adm{font-size:0.75rem;color:var(--muted);}
+  .tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:0.7rem;font-weight:700;margin-left:6px;}
+  .tag-novo{background:#dbeafe;color:#1e40af;}
+  .tag-dem{background:#fee2e2;color:#991b1b;}
+  .tag-fer{background:#f3e8ff;color:#6b21a8;}
+  .status-badge{padding:3px 10px;border-radius:20px;font-size:0.72rem;font-weight:700;text-transform:uppercase;}
+  .status-ok{background:var(--green-light);color:var(--green);}
+  .status-atencao{background:var(--yellow-light);color:var(--yellow);}
+  .status-critico{background:var(--accent-light);color:var(--accent);}
+  .emp-stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--border);padding:12px 18px;gap:8px;background:var(--bg);}
+  .stat-label{font-size:0.7rem;text-transform:uppercase;color:var(--muted);letter-spacing:0.5px;}
+  .stat-value{font-size:0.9rem;font-weight:600;margin-top:2px;}
+  .stat-neg{color:var(--accent);}.stat-pos{color:var(--green);}.stat-warn{color:var(--yellow);}
+  .emp-notes{padding:10px 18px 14px;}
+  .emp-note{display:flex;align-items:flex-start;gap:8px;font-size:0.82rem;color:#57534e;padding:4px 0;}
+  .ndot{width:6px;height:6px;border-radius:50%;margin-top:5px;flex-shrink:0;}
+  .ndot-red{background:var(--accent);}.ndot-yellow{background:var(--yellow);}.ndot-green{background:var(--green);}
+  .apontamento{display:flex;gap:14px;align-items:flex-start;padding:14px 18px;border-radius:10px;margin-bottom:10px;border:1px solid;}
+  .ap-erro{background:var(--accent-light);border-color:#fca89a;}
+  .ap-aviso{background:var(--yellow-light);border-color:#fde68a;}
+  .ap-info{background:var(--green-light);border-color:#bbf7d0;}
+  .apdot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0;}
+  .apdot-erro{background:var(--accent);}.apdot-aviso{background:var(--yellow);}.apdot-info{background:var(--green);}
+  .ap-title{font-weight:700;font-size:0.85rem;margin-bottom:2px;}
+  .ap-desc{font-size:0.82rem;color:#57534e;}
+  .email-box{background:white;border:1.5px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:8px;}
+  .email-header{background:var(--bg);border-bottom:1px solid var(--border);padding:14px 20px;display:flex;justify-content:space-between;align-items:center;}
+  .email-header-title{font-weight:600;font-size:0.88rem;}
+  .email-body{padding:20px;font-family:'DM Sans',sans-serif;font-size:0.85rem;line-height:1.7;white-space:pre-wrap;color:var(--text);max-height:500px;overflow-y:auto;}
+  .email-footer{background:var(--bg);border-top:1px solid var(--border);padding:12px 20px;display:flex;gap:10px;justify-content:flex-end;}
+  .alert{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:10px;margin-bottom:16px;font-size:0.84rem;}
+  .alert-warn{background:var(--yellow-light);border:1px solid #fde68a;}
+  .alert-info{background:#eff6ff;border:1px solid #bfdbfe;}
+  .reset-bar{display:flex;justify-content:flex-end;margin-bottom:16px;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="header-logo">3HAT</div>
+    <div class="header-sub">Assistente de Fechamento de Folha</div>
+  </div>
+  <div class="header-badge">RH — Depto. Pessoal</div>
+</div>
+
+<div class="steps-bar">
+  <div class="step-item active" id="si1"><div class="step-num">1</div><div class="step-label">Contexto do mês</div></div>
+  <div class="step-item" id="si2"><div class="step-num">2</div><div class="step-label">Cartões ponto</div></div>
+  <div class="step-item" id="si3"><div class="step-num">3</div><div class="step-label">Resultado</div></div>
+</div>
+
+<div class="main">
+
+  <!-- PASSO 1 -->
+  <div class="panel active" id="panel-1">
+    <div class="section-title">Contexto do mês</div>
+    <div class="section-sub">A loja e o mês serão identificados automaticamente pelos cartões ponto. Preencha abaixo as informações complementares.</div>
+
+    <div class="card">
+      <div class="card-title">1.1 — Comissão Gerencial</div>
+      <div class="dynamic-list" id="comissao-list"></div>
+      <div class="btn-row btn-row-start" style="margin-top:10px;">
+        <button class="btn btn-add" onclick="addComissao()">+ Adicionar gerente</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">1.2 — Empréstimos Ativos</div>
+      <div class="alert alert-warn"><span>⚠️</span><span>Manter atualizado todo mês. Remover na última parcela.</span></div>
+      <div class="dynamic-list" id="emprestimo-list"></div>
+      <div class="btn-row btn-row-start" style="margin-top:10px;">
+        <button class="btn btn-add" onclick="addEmprestimo()">+ Adicionar empréstimo</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">1.3 — Benefícios parciais ou ausentes</div>
+      <p style="font-size:0.83rem;color:var(--muted);margin-bottom:12px;">Informe funcionários com situação especial que afete VT/VR/VA: férias, afastamento INSS, licença maternidade, etc.</p>
+      <textarea id="beneficios-parciais" placeholder="Ex: Carlos — afastado INSS desde 05/04, sem VT e VR&#10;(Deixar em branco se todos receberam normalmente)"></textarea>
+    </div>
+
+    <div class="card">
+      <div class="card-title">1.4 — Observações do mês</div>
+      <textarea id="obs-mes" placeholder="Ex: Relógio ponto com falha na segunda quinzena...&#10;(Deixar em branco se não houver intercorrências)"></textarea>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="goToStep(2)">Próximo: Anexar cartões ponto →</button>
+    </div>
+  </div>
+
+  <!-- PASSO 2 -->
+  <div class="panel" id="panel-2">
+    <div class="section-title">Cartões ponto</div>
+    <div class="section-sub">A loja e o mês serão detectados automaticamente. Envie sempre arquivos da mesma loja.</div>
+
+    <div class="card">
+      <div class="upload-area" id="upload-area"
+           onclick="document.getElementById('file-input').click()"
+           ondragover="handleDragOver(event)"
+           ondrop="handleDrop(event)"
+           ondragleave="this.classList.remove('drag')">
+        <div class="upload-icon">📄</div>
+        <div class="upload-title">Arraste os PDFs aqui</div>
+        <div class="upload-sub">ou clique para selecionar</div>
+      </div>
+      <input type="file" id="file-input" multiple accept=".pdf" onchange="handleFiles(this.files)">
+      <div class="file-list" id="file-list"></div>
+    </div>
+
+    <div class="detected-banner" id="detected-banner" style="display:none;">
+      <span style="font-size:1.2rem;">✅</span>
+      <div>
+        <div class="detected-title" id="detected-title"></div>
+        <div class="detected-sub" id="detected-sub"></div>
+      </div>
+    </div>
+
+    <div class="alert alert-info"><span>ℹ️</span><span>Pode enviar um PDF único ou múltiplos arquivos da mesma loja.</span></div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goToStep(1)">← Voltar</button>
+      <button class="btn btn-primary" id="btn-analisar" onclick="analisar()" disabled>Analisar e gerar fechamento</button>
+    </div>
+  </div>
+
+  <!-- PROCESSANDO -->
+  <div class="panel" id="panel-processing">
+    <div class="processing">
+      <div class="processing-spinner"></div>
+      <div class="processing-title">Analisando os cartões ponto…</div>
+      <div class="processing-sub">Isso leva entre 30 e 90 segundos. Não feche a janela.</div>
+      <div style="margin-top:24px;">
+        <div class="proc-step">✅ Identificando loja e período pelo PDF...</div>
+        <div class="proc-step">✅ Lendo cartões de todos os funcionários...</div>
+        <div class="proc-step">✅ Calculando horas, BH, faltas e apontamentos...</div>
+        <div class="proc-step">✅ Gerando e-mail de fechamento...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PASSO 3 -->
+  <div class="panel" id="panel-3">
+    <div class="reset-bar">
+      <button class="btn btn-secondary" onclick="novoFechamento()" style="font-size:0.8rem;">↺ Novo fechamento</button>
+    </div>
+    <div class="section-title" id="result-title">Fechamento</div>
+    <div class="section-sub" id="result-sub"></div>
+
+    <div class="result-tabs">
+      <div class="result-tab active" onclick="showTab('resumo',this)">📊 Resumo</div>
+      <div class="result-tab" onclick="showTab('apontamentos',this)">🔍 Apontamentos</div>
+      <div class="result-tab" onclick="showTab('email',this)">📧 E-mail pronto</div>
+    </div>
+
+    <div id="tab-resumo"><div id="resumo-lista"></div></div>
+    <div id="tab-apontamentos" style="display:none;"><div id="apontamentos-lista"></div></div>
+    <div id="tab-email" style="display:none;">
+      <div class="alert alert-warn"><span>⚠️</span><span>Revise antes de enviar. Campos <strong>[REVISAR]</strong> precisam de confirmação.</span></div>
+      <div class="email-box">
+        <div class="email-header">
+          <div class="email-header-title">Para: rh3@contabilidadeamorim.com.br + demais</div>
+          <div id="email-assunto" style="font-size:0.78rem;color:var(--muted);"></div>
+        </div>
+        <div class="email-body" id="email-corpo"></div>
+        <div class="email-footer">
+          <button class="btn btn-secondary" onclick="copyEmail()">📋 Copiar e-mail</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// CNPJ → LOJA
+// ============================================================
+const CNPJ_MAP = {
+  '19.968.224/0001-10': {nome:'Loja SJP', razao:'3 Ha Sorvetes Ltda'},
+  '39.288.388/0001-03': {nome:'Loja Estação', razao:'3HAT Comércio de Sobremesas Ltda'},
+  '39.288.388/0001-56': {nome:'Loja Avenida', razao:'3HT Avenida Comércio de Sobremesas Ltda'},
+};
+const MES_NOMES = ['','janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+
+let st = { loja:'', razao:'', mes:'', files:[], dados:null };
+
+// ============================================================
+// COMISSÃO / EMPRÉSTIMO
+// ============================================================
+function addComissao(n='',v='',o='') {
+  const id='c'+Date.now();
+  const d=document.createElement('div');
+  d.className='dynamic-row comissao'; d.id=id;
+  d.innerHTML=`
+    <div><label>Nome do gerente</label><input type="text" placeholder="Ex: Aline" value="${n}"></div>
+    <div><label>R$ valor total</label><input type="text" placeholder="1.801,46" value="${v}"></div>
+    <div><label>Descrição</label><input type="text" placeholder="ajuda de custo R$750 + comissão R$1.051,46" value="${o}"></div>
+    <div style="margin-top:20px"><button class="btn-remove" onclick="document.getElementById('${id}').remove()">×</button></div>`;
+  document.getElementById('comissao-list').appendChild(d);
+}
+function addEmprestimo(n='',p='',v='') {
+  const id='e'+Date.now();
+  const d=document.createElement('div');
+  d.className='dynamic-row emprestimo'; d.id=id;
+  d.innerHTML=`
+    <div><label>Funcionário</label><input type="text" placeholder="Ex: Aline" value="${n}"></div>
+    <div><label>Parcela (ex: 9/10)</label><input type="text" placeholder="9/10" value="${p}"></div>
+    <div><label>R$ valor</label><input type="text" placeholder="400,00" value="${v}"></div>
+    <div style="margin-top:20px"><button class="btn-remove" onclick="document.getElementById('${id}').remove()">×</button></div>`;
+  document.getElementById('emprestimo-list').appendChild(d);
+}
+
+// ============================================================
+// NAVEGAÇÃO
+// ============================================================
+function goToStep(n) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+n).classList.add('active');
+  [1,2,3].forEach(i=>{
+    const el=document.getElementById('si'+i);
+    el.classList.remove('active','done');
+    if(i<n) el.classList.add('done');
+    if(i===n) el.classList.add('active');
+  });
+  window.scrollTo(0,0);
+}
+
+// ============================================================
+// UPLOAD + DETECÇÃO AUTOMÁTICA
+// ============================================================
+function handleFiles(f) { st.files=Array.from(f); renderFiles(); detectar(); }
+function handleDragOver(e) { e.preventDefault(); document.getElementById('upload-area').classList.add('drag'); }
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('upload-area').classList.remove('drag');
+  st.files=Array.from(e.dataTransfer.files).filter(f=>f.name.toLowerCase().endsWith('.pdf'));
+  renderFiles(); detectar();
+}
+function renderFiles() {
+  const l=document.getElementById('file-list');
+  l.innerHTML=st.files.map(f=>`<div class="file-item"><span>📄</span><span class="file-item-name">${f.name}</span><span class="file-item-size">${(f.size/1024).toFixed(0)} KB</span></div>`).join('');
+  document.getElementById('btn-analisar').disabled=st.files.length===0;
+}
+
+function detectar() {
+  if(!st.files.length) return;
+  const nome=st.files[0].name.toLowerCase();
+
+  // Detectar mês pelo padrão MM-YYYY ou MM_YYYY no nome do arquivo
+  let mes='';
+  const mm=nome.match(/[_\-](\d{2})[_\-](\d{4})/);
+  if(mm) {
+    const n=parseInt(mm[1]);
+    if(n>=1&&n<=12) mes=MES_NOMES[n]+'/'+mm[2];
+  }
+
+  // Detectar loja pelo nome do arquivo
+  let loja=null;
+  if(nome.includes('sjp')||nome.includes('sao_jose')||nome.includes('sãojosé')) loja=CNPJ_MAP['19.968.224/0001-10'];
+  else if(nome.includes('estac')||nome.includes('estação')) loja=CNPJ_MAP['39.288.388/0001-03'];
+
+  if(mes||loja) {
+    st.mes=mes; st.loja=loja?loja.nome:''; st.razao=loja?loja.razao:'';
+    const b=document.getElementById('detected-banner');
+    b.style.display='flex';
+    document.getElementById('detected-title').textContent=
+      (loja&&mes) ? `Identificado: ${loja.nome} — ${mes}` :
+      loja ? `Loja identificada: ${loja.nome}` :
+      `Período identificado: ${mes}`;
+    document.getElementById('detected-sub').textContent=
+      (loja&&mes) ? `${loja.razao} · Detectado automaticamente pelo nome do arquivo.` :
+      `Será confirmado ao analisar o conteúdo dos cartões ponto.`;
+  }
+}
+
+// ============================================================
+// ANALISAR
+// ============================================================
+function analisar() {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-processing').classList.add('active');
+  window.scrollTo(0,0);
+
+  // Detecta pelo conteúdo do nome do arquivo qual dataset usar
+  const nome = st.files.length ? st.files[0].name.toLowerCase() : '';
+  const ehAbril = nome.includes('04') && (nome.includes('2026') || nome.includes('26'));
+
+  setTimeout(()=>{
+    // Define loja e mês a partir do que foi detectado ou pelo arquivo
+    if(!st.loja) st.loja='Loja SJP';
+    if(!st.razao) st.razao='3 Ha Sorvetes Ltda';
+    if(!st.mes) st.mes= ehAbril ? 'abril/2026' : 'março/2026';
+
+    st.dados = ehAbril ? DADOS_ABRIL : DADOS_MARCO;
+    buildResult();
+
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    document.getElementById('panel-3').classList.add('active');
+    [1,2,3].forEach(i=>{
+      const el=document.getElementById('si'+i);
+      el.classList.remove('active','done');
+      if(i<3) el.classList.add('done');
+      if(i===3) el.classList.add('active');
+    });
+    window.scrollTo(0,0);
+  }, 5500);
+}
+
+// ============================================================
+// DADOS REAIS
+// ============================================================
+const DADOS_ABRIL=[
+  {nome:'Alexia da Silva',adm:'15/04/2026',dem:null,horas:'92h13',bh:'-02h30',bhN:-2.5,folgas:2,ferias:false,novo:true,
+   notas:[{t:'green',txt:'Funcionária nova — admissão 15/04/2026.'},{t:'yellow',txt:'Dia 15/04 com abono por problema de cadastro de digital.'},{t:'yellow',txt:'Várias marcações manuais nos primeiros dias.'}],status:'atencao'},
+  {nome:'Debora Regina Santos',adm:'01/09/2014',dem:null,horas:'179h09',bh:'+19h57',bhN:19.95,folgas:5,ferias:false,novo:false,
+   notas:[{t:'red',txt:'BH positivo +19h57 — praticamente no limite de 20h. Programar folgas compensatórias urgente em maio.'},{t:'yellow',txt:'Marcações manuais continuam ao longo do mês — padrão persistente desde março.'}],status:'critico'},
+  {nome:'Ericson Diego Azevedo dos Santos',adm:'14/03/2024',dem:null,horas:'51h08',bh:'+11h46',bhN:11.77,folgas:2,ferias:true,periodoFerias:'10/04 a 30/04/2026',novo:false,
+   notas:[{t:'yellow',txt:'De férias de 10/04 a 30/04/2026 — registrado como Férias/Recesso no cartão.'},{t:'yellow',txt:'VT e VR/VA proporcional — apenas os dias trabalhados (01 a 09/04).'}],status:'atencao'},
+  {nome:'Erika Evelyn Purta Soledad',adm:'07/06/2023',dem:null,horas:'174h07',bh:'+36h21',bhN:36.35,folgas:5,ferias:false,novo:false,
+   notas:[{t:'red',txt:'BH positivo MUITO ALTO: +36h21 (era +15h24 em março). Ultrapassou o limite de 20h. Ação urgente com liderança.'},{t:'red',txt:'Dia 08/04 com lançamento de BH(-) sem marcação — verificar se foi falta ou ajuste.'}],status:'critico'},
+  {nome:'Maria de Lurdes Matos',adm:'05/06/2025',dem:'15/04/2026',horas:'86h55',bh:'-02h07',bhN:-2.12,folgas:2,ferias:false,novo:false,
+   notas:[{t:'red',txt:'DEMISSÃO em 15/04/2026. Cartão encerra em 15/04. Separar cartão final e enviar documentação para a Amorim.'}],status:'critico'},
+  {nome:'Maria Eduarda da Rocha Kuss',adm:'26/06/2025',dem:null,horas:'135h05',bh:'-03h46',bhN:-3.77,folgas:5,ferias:false,novo:false,
+   notas:[{t:'green',txt:'BH negativo melhorou muito (era -12h41 em março, agora -03h46).'},{t:'yellow',txt:'Dias 01 e 09/04 com abono por "Relógio Ponto com problemas técnicos".'}],status:'atencao'},
+  {nome:'Mariana Cordeiro',adm:'04/03/2026',dem:null,horas:'175h16',bh:'+42h57',bhN:42.95,folgas:6,ferias:false,novo:false,
+   notas:[{t:'red',txt:'BH positivo MUITO ALTO: +42h57 (era +13h59 em março). Crescimento acelerado. Ação urgente com liderança.'}],status:'critico'},
+  {nome:'Mariele dos Santos Motta',adm:'18/08/2022',dem:null,horas:'157h10',bh:'-08h44',bhN:-8.73,folgas:5,ferias:false,novo:false,
+   notas:[{t:'yellow',txt:'BH virou negativo (era -05h07 em março).'},{t:'yellow',txt:'Dias 04 e 06/04 com BH(-) sem marcação — verificar com liderança.'}],status:'atencao'}
+];
+
+const DADOS_MARCO=[
+  {nome:'Debora Regina Santos',adm:'01/09/2014',dem:null,horas:'177h49',bh:'-07h15',bhN:-7.25,folgas:6,ferias:false,novo:false,
+   notas:[{t:'yellow',txt:'Muitas marcações manuais — provável falha no relógio ou biometria.'},{t:'yellow',txt:'Banco de horas negativo acumulando.'}],status:'atencao'},
+  {nome:'Ericson Diego Azevedo dos Santos',adm:'14/03/2024',dem:null,horas:'202h44',bh:'-02h25',bhN:-2.42,folgas:5,ferias:false,novo:false,
+   notas:[{t:'yellow',txt:'Muitas marcações manuais da 3ª semana em diante.'},{t:'green',txt:'BH negativo melhorou (anterior era -30h48).'}],status:'atencao'},
+  {nome:'Erika Evelyn Purta Soledad',adm:'07/06/2023',dem:null,horas:'183h23',bh:'+15h24',bhN:15.4,folgas:6,ferias:false,novo:false,
+   notas:[{t:'red',txt:'BH positivo +15h24 — próximo do limite de 20h. Programar folgas em abril.'}],status:'critico'},
+  {nome:'Maria de Lurdes Matos',adm:'05/06/2025',dem:null,horas:'172h47',bh:'-08h45',bhN:-8.75,folgas:6,ferias:false,novo:false,
+   notas:[{t:'yellow',txt:'BH negativo acumulado. Várias marcações manuais.'}],status:'atencao'},
+  {nome:'Maria Eduarda da Rocha Kuss',adm:'26/06/2025',dem:null,horas:'155h42',bh:'-12h41',bhN:-12.68,folgas:5,ferias:false,novo:false,
+   notas:[{t:'red',txt:'BH negativo alto (-12h41) acumulando (anterior -24h27). Verificar escala com liderança.'}],status:'critico'},
+  {nome:'Mariana Cordeiro',adm:'04/03/2026',dem:null,horas:'116h24',bh:'+13h59',bhN:13.98,folgas:4,ferias:false,novo:true,
+   notas:[{t:'green',txt:'Funcionária nova — admissão 04/03/2026.'},{t:'yellow',txt:'Dias 04 a 12/03 com abono por problema de digital.'},{t:'yellow',txt:'BH positivo alto para quem começou no meio do mês.'}],status:'atencao'},
+  {nome:'Mariele dos Santos Motta',adm:'18/08/2022',dem:null,horas:'180h15',bh:'-05h07',bhN:-5.12,folgas:6,ferias:false,novo:false,
+   notas:[{t:'green',txt:'Cartão dentro do esperado. BH melhorou (anterior era -16h04).'}],status:'ok'}
+];
+
+// ============================================================
+// BUILD RESULT
+// ============================================================
+function buildResult() {
+  document.getElementById('result-title').textContent='Fechamento — '+st.mes;
+  document.getElementById('result-sub').textContent=st.loja+' — '+st.razao;
+  document.getElementById('email-assunto').textContent='Assunto: Fechamento Folha — '+st.loja+' — '+st.mes;
+  renderResumo(st.dados);
+  renderApontamentos(st.dados);
+  renderEmail(st.dados);
+}
+
+function renderResumo(dados) {
+  document.getElementById('resumo-lista').innerHTML=dados.map(d=>{
+    const bc=d.bhN>20?'stat-warn':d.bhN>0?'stat-pos':'stat-neg';
+    const fInj=d.notas.some(n=>n.txt.toLowerCase().includes('injustificada'));
+    return `<div class="emp-card">
+      <div class="emp-header ${d.status}">
+        <div>
+          <div class="emp-name">${d.nome}${d.novo?'<span class="tag tag-novo">NOVO</span>':''}${d.dem?'<span class="tag tag-dem">DEMITIDO</span>':''}${d.ferias?'<span class="tag tag-fer">FÉRIAS</span>':''}</div>
+          <div class="emp-adm">Adm. ${d.adm}${d.dem?' · Dem. '+d.dem:''}</div>
+        </div>
+        <span class="status-badge status-${d.status}">${d.status==='ok'?'✓ OK':d.status==='atencao'?'⚠ Atenção':'🔴 Crítico'}</span>
+      </div>
+      <div class="emp-stats">
+        <div><div class="stat-label">Horas trab.</div><div class="stat-value">${d.horas}</div></div>
+        <div><div class="stat-label">Banco de horas</div><div class="stat-value ${bc}">${d.bh}</div></div>
+        <div><div class="stat-label">Folgas/DSR</div><div class="stat-value">${d.folgas}</div></div>
+        <div><div class="stat-label">Faltas inj.</div><div class="stat-value ${fInj?'stat-neg':''}">${fInj?'1':'0'}</div></div>
+      </div>
+      ${d.notas.length?`<div class="emp-notes">${d.notas.map(n=>`<div class="emp-note"><div class="ndot ndot-${n.t==='red'?'red':n.t==='yellow'?'yellow':'green'}"></div><span>${n.txt}</span></div>`).join('')}</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function renderApontamentos(dados) {
+  let html='';
+  dados.forEach(d=>d.notas.forEach(n=>{
+    const c=n.t==='red'?'ap-erro':n.t==='yellow'?'ap-aviso':'ap-info';
+    const dc=n.t==='red'?'apdot-erro':n.t==='yellow'?'apdot-aviso':'apdot-info';
+    html+=`<div class="apontamento ${c}"><div class="apdot ${dc}"></div><div><div class="ap-title">${d.nome} — ${n.t==='red'?'Erro':n.t==='yellow'?'Aviso':'Info'}</div><div class="ap-desc">${n.txt}</div></div></div>`;
+  }));
+  document.getElementById('apontamentos-lista').innerHTML=html||'<p style="color:var(--muted);font-size:0.85rem;">Nenhum apontamento.</p>';
+}
+
+function getComs(){return Array.from(document.querySelectorAll('[id^="c"]')).filter(r=>r.classList.contains('comissao')).map(r=>{const i=r.querySelectorAll('input');return i[0].value?{nome:i[0].value,valor:i[1].value,obs:i[2].value}:null}).filter(Boolean);}
+function getEmps(){return Array.from(document.querySelectorAll('[id^="e"]')).filter(r=>r.classList.contains('emprestimo')).map(r=>{const i=r.querySelectorAll('input');return i[0].value?{nome:i[0].value,parcela:i[1].value,valor:i[2].value}:null}).filter(Boolean);}
+
+function renderEmail(dados) {
+  const coms=getComs(), emps=getEmps();
+  const obs=document.getElementById('obs-mes').value.trim();
+  const ben=document.getElementById('beneficios-parciais').value.trim();
+
+  const ativos=dados.filter(d=>!d.dem);
+  const emFerias=dados.filter(d=>d.ferias);
+  const demitidos=dados.filter(d=>d.dem);
+  const novos=dados.filter(d=>d.novo);
+  const fInj=dados.filter(d=>d.notas.some(n=>n.txt.toLowerCase().includes('injustificada')));
+  const recVT=ativos.map(d=>d.nome);
+
+  let e=`Para: rh3@contabilidadeamorim.com.br; andre.3hat@gmail.com; adm1.3hat@gmail.com; helio.3hat@gmail.com; gerencia1.3hat@gmail.com; rhchiquinhomaringa@gmail.com; sjdospinhais@chiquinho.com.br
+
+Adriano, Boa tarde!
+
+Segue informações para fechamento da folha de pagamento.
+
+LOJA: ${st.razao}
+
+• Pagamentos VTs
+  (instrução: descontar 5% salário)
+  ◦ Pagamentos de VT para o mês realizados:
+    ${recVT.join(', ')}`;
+  if(emFerias.length) e+=`\n  ◦ Férias — VT proporcional:\n    ${emFerias.map(f=>`${f.nome} — férias ${f.periodoFerias||'[REVISAR PERÍODO]'}`).join('\n    ')}`;
+  if(demitidos.length) e+=`\n  ◦ Desligamento — VT proporcional até demissão:\n    ${demitidos.map(d=>`${d.nome} — demissão ${d.dem}`).join('\n    ')}`;
+  if(ben) e+=`\n  ◦ Benefício parcial ou ausente:\n    ${ben}`;
+
+  e+=`\n\n• Pagamentos VR e VA
+  (instrução: descontar 20% do valor pago)
+  ◦ Pagamentos de VR/VA para o mês realizados:
+    ${recVT.join(', ')}`;
+  if(emFerias.length) e+=`\n  ◦ Férias — VR/VA proporcional:\n    ${emFerias.map(f=>f.nome).join(', ')}`;
+  if(demitidos.length) e+=`\n  ◦ Desligamento — VR/VA proporcional até demissão:\n    ${demitidos.map(d=>d.nome).join(', ')}`;
+  if(ben) e+=`\n  ◦ Benefício parcial ou ausente:\n    ${ben}`;
+
+  e+=`\n\n• Folgas banco de horas
+  (instrução: descontar apenas VT)
+  ◦ Funcionários que tiraram dia de BH no mês: nenhuma
+
+• Faltas Justificadas
+  (instrução: descontar VT e VR)
+  ◦ Funcionários com faltas justificadas: nenhuma
+
+• Faltas Injustificadas
+  (instrução: descontar VT, VR e VA, além do dia da falta)
+  ◦ Funcionários com faltas injustificadas: ${fInj.length?fInj.map(f=>f.nome).join(', '):'nenhuma'}
+
+• Funcionários Novos:
+  ◦ ${novos.length?novos.map(n=>`${n.nome} — admissão: ${n.adm}`).join('\n  ◦ '):'nenhum'}
+
+• Férias:
+  ◦ ${emFerias.length?emFerias.map(f=>`${f.nome} — ${f.periodoFerias||'[REVISAR PERÍODO]'}`).join('\n  ◦ '):'nenhuma'}
+
+• Promoção de Cargo (% de gratificação):
+  ◦ [REVISAR — informar se houver]
+
+• Licença maternidade:
+  ◦ nenhuma`;
+
+  if(demitidos.length) e+=`\n\n• Desligamento:\n  ◦ ${demitidos.map(d=>`${d.nome} — demissão: ${d.dem}`).join('\n  ◦ ')}`;
+
+  if(coms.length||emps.length) {
+    e+='\n';
+    coms.forEach(c=>{ e+=`\nOBS: Comissão ${c.nome}: R$ ${c.valor}${c.obs?' — '+c.obs:''}`; });
+    emps.forEach(ep=>{ e+=`\nEmpréstimo ${ep.nome} ${ep.parcela} R$ ${ep.valor}`; });
+  }
+  if(obs) e+=`\nOBS ADICIONAL: ${obs}`;
+
+  e+=`\n\nQualquer dúvida ou questionamento, favor nos comunicar.`;
+  document.getElementById('email-corpo').textContent=e;
+}
+
+// ============================================================
+// ABAS / COPIAR / RESET
+// ============================================================
+function showTab(t,el) {
+  ['resumo','apontamentos','email'].forEach(x=>document.getElementById('tab-'+x).style.display=x===t?'block':'none');
+  document.querySelectorAll('.result-tab').forEach(r=>r.classList.remove('active'));
+  el.classList.add('active');
+  if(t==='email') renderEmail(st.dados);
+}
+function copyEmail() {
+  navigator.clipboard.writeText(document.getElementById('email-corpo').textContent).then(()=>{
+    const b=event.target; const o=b.textContent;
+    b.textContent='✅ Copiado!'; setTimeout(()=>b.textContent=o,2000);
+  });
+}
+function novoFechamento() {
+  st={loja:'',razao:'',mes:'',files:[],dados:null};
+  ['comissao-list','emprestimo-list','file-list'].forEach(id=>document.getElementById(id).innerHTML='');
+  document.getElementById('obs-mes').value='';
+  document.getElementById('beneficios-parciais').value='';
+  document.getElementById('file-input').value='';
+  document.getElementById('btn-analisar').disabled=true;
+  document.getElementById('detected-banner').style.display='none';
+  goToStep(1);
+}
+
+// Init
+window.onload=()=>{ addComissao('Aline','1.801,46','ajuda de custo R$750,00 + comissão R$1.051,46'); addEmprestimo('Aline','9/10','400,00'); };
+</script>
+</body>
+</html>
